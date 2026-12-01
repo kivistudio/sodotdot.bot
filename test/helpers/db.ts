@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { createClient, type Client } from "@libsql/client";
-import type { SqlClient } from "../../src/db";
+import type { SqlClient, SqlValue } from "../../src/db";
 
 const migrationsDir = join(import.meta.dirname, "../../migrations");
 
@@ -17,6 +17,10 @@ export async function memoryDb(): Promise<{ client: Client; sql: SqlClient }> {
         statements.map((s) => ({ sql: s.sql, args: [...s.args] })),
         "write",
       );
+    },
+    async all(statement) {
+      const result = await client.execute({ sql: statement.sql, args: [...statement.args] });
+      return result.rows.map((row) => Object.fromEntries(result.columns.map((c) => [c, row[c] as SqlValue])));
     },
   };
   return { client, sql };

@@ -1,6 +1,6 @@
 // The only module with SQL. Which database client is used is hidden here:
 // everything below talks to `SqlClient`, and only `bunnyClient` knows Bunny's.
-// Write side only. Reads come in a later task.
+// Writes, plus a simple read of everything for the interim page (src/page.ts).
 
 import { connect, type Database } from "@bunny.net/database-client";
 import type { Visit, VisitMeta } from "./types";
@@ -11,9 +11,12 @@ export interface SqlStatement {
   args: readonly SqlValue[];
 }
 
-/** The one thing the writes need: run statements in a single all-or-nothing transaction. */
+export type SqlRow = Record<string, SqlValue>;
+
+/** Run statements in a single all-or-nothing transaction, and read rows. */
 export interface SqlClient {
   batch(statements: readonly SqlStatement[]): Promise<void>;
+  all(statement: SqlStatement): Promise<SqlRow[]>;
 }
 
 /** Adapts Bunny's client. With no argument it reads BUNNY_DATABASE_URL and BUNNY_DATABASE_AUTH_TOKEN. */
@@ -21,6 +24,9 @@ export function bunnyClient(db: Database = connect()): SqlClient {
   return {
     async batch(statements) {
       await db.batch(statements.map((s) => db.prepare(s.sql).bind(...s.args)));
+    },
+    async all(statement) {
+      return db.prepare(statement.sql).bind(...statement.args).all<SqlRow>();
     },
   };
 }
@@ -77,4 +83,43 @@ export async function bumpDailyCount(db: SqlClient, ts: number, category: string
       args: [utcDay(ts), category],
     },
   ]);
+}
+
+/** A stored visit, as the interim page reads it. Only allow-listed meta fields come back. */
+export interface StoredVisit {
+  id: number;
+  ts: number;
+  type: string;
+  bot: string | null;
+  operator?: string;
+  check?: string;
+  path?: string;
+  country?: string;
+}
+
+/** Every visit, oldest first. Inefficient on purpose: the interim page until Task 8. */
+export async function allVisits(db: SqlClient): Promise<StoredVisit[]> {
+  const rows = await db.all({
+    sql: `SELECT id, ts, type, bot,
+            json_extract(meta, '$.operator') AS operator,
+            json_extract(meta, '$.check') AS "check",
+            json_extract(meta, '$.path') AS path,
+            json_extract(meta, '$.country') AS country
+          FROM visits ORDER BY id`,
+    args: [],
+  });
+  return rows.map((r) => {
+    const v: StoredVisit = { id: Number(r.id), ts: Number(r.ts), type: String(r.type), bot: r.bot == null ? null : String(r.bot) };
+    if (r.operator != null) v.operator = String(r.operator);
+    if (r.check != null) v.check = String(r.check);
+    if (r.path != null) v.path = String(r.path);
+    if (r.country != null) v.country = String(r.country);
+    return v;
+  });
+}
+
+/** How many requests from other bots were counted, in total. */
+export async function countedOnly(db: SqlClient): Promise<number> {
+  const [row] = await db.all({ sql: "SELECT COALESCE(SUM(n), 0) AS n FROM daily_counts", args: [] });
+  return Number(row?.n ?? 0);
 }

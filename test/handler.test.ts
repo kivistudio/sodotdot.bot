@@ -54,7 +54,7 @@ describe("answer first, write after", () => {
     let release!: () => void;
     const gate = new Promise<void>((r) => (release = r));
     const events: string[] = [];
-    deps.db = () => ({
+    deps.db = () => ({ all: sql.all,
       async batch(statements) {
         await gate;
         await sql.batch(statements);
@@ -236,7 +236,7 @@ describe("a database failure doesn't break the answer", () => {
 
   test("when the write fails, it is logged and dropped, and the IP isn't logged", async () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
-    deps.db = () => ({
+    deps.db = () => ({ all: sql.all,
       batch: () => Promise.reject(new Error("NETWORK")),
     });
     for (const ua of [GPTBOT, AHREFS]) {
@@ -252,7 +252,7 @@ describe("a database failure doesn't break the answer", () => {
   test("a failed write doesn't stop the next one", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     let fail = true;
-    deps.db = () => ({
+    deps.db = () => ({ all: sql.all,
       batch: (s) => (fail ? ((fail = false), Promise.reject(new Error("TIMEOUT"))) : sql.batch(s)),
     });
     handle(req("/", GPTBOT), deps);

@@ -3,8 +3,9 @@
 import * as BunnySDK from "@bunny.net/edgescript-sdk";
 import { connect } from "@bunny.net/database-client";
 import process from "node:process";
-import { bunnyClient, type SqlClient } from "./db";
+import { allVisits, bunnyClient, countedOnly, type SqlClient } from "./db";
 import { handle } from "./handler";
+import { renderPage } from "./page";
 
 // A hung request would hold the copy open; a write that takes longer than this is dropped.
 const DB_TIMEOUT_MS = 5000;
@@ -32,4 +33,19 @@ function waitUntil(promise: Promise<unknown>): void {
   if (typeof Bunny !== "undefined") Bunny.v1.waitUntil(promise);
 }
 
-BunnySDK.net.http.serve((request) => handle(request, { db, waitUntil }));
+// The interim page (src/page.ts): when the router answers / with its placeholder, swap in
+// every dot read from the database. If the read fails, the placeholder still goes out.
+async function serve(request: Request): Promise<Response> {
+  const response = handle(request, { db, waitUntil });
+  if (response.status !== 200 || new URL(request.url).pathname !== "/") return response;
+  try {
+    const [visits, counted] = await Promise.all([allVisits(db()), countedOnly(db())]);
+    const body = request.method === "HEAD" ? null : renderPage(visits, counted);
+    return new Response(body, { status: 200, headers: response.headers });
+  } catch (err) {
+    console.error("sodotdot: page read failed:", err instanceof Error ? err.message : String(err));
+    return response;
+  }
+}
+
+BunnySDK.net.http.serve(serve);
