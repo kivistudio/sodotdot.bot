@@ -26,6 +26,14 @@ bunny db migrations apply
 - `bunny db studio` opens a visual explorer in the browser.
 - `bunny db shell "<SQL>"` runs one query, for example `bunny db shell "SELECT type, bot, meta FROM visits ORDER BY id DESC LIMIT 10"`.
 
+## Bot data
+
+Who counts as which bot comes from [PostHog](https://posthog.com)'s open-source bot list: its user-agent patterns, the IP ranges bot operators publish, and its list of AI referrers. PostHog keeps the list current for its own web analytics, and sodotdot.bot borrows it. Thank you, PostHog. It's copied into `src/bots.json`, which records the PostHog commit it came from and PostHog's MIT licence (PostHog's code outside `ee/` is MIT Expat).
+
+To refresh it, ask an agent to redo the conversion described in docs/architecture.md, Decision 5: read PostHog's `bot_definitions.py`, `bot_ip_definitions.py`, `bot_ip_networks.py` and `posthog/models/channel_type/ai_sources.py` at the latest commit, rewrite `src/bots.json` in the same shape (keeping `ip_check`, `signature_agents` and the noted pattern changes), and copy `bot_ua_fixtures.py` into `test/fixtures/posthog-user-agents.json`. Then run the tests and review the diff like any other change.
+
+`ip_check: true` marks the bots whose traffic their company's published ranges cover. Only those can be caught as impersonators; every other named bot is stored as unverified.
+
 ## Tests
 
 `npm test` runs the tests against an in-memory database built from the same migration. `npm run typecheck` checks the types.
