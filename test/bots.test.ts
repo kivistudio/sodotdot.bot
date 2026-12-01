@@ -48,6 +48,27 @@ describe("user-agent patterns", () => {
     }
   });
 
+  test("ip_check is set exactly on the bots whose operator documents that bot's traffic comes from its ranges", () => {
+    // Evidence per bot is in the Tasks 2-3 report (fix round 1).
+    const checked = (data.bots as Array<{ pattern: string; ip_check?: boolean }>)
+      .filter((b) => b.ip_check)
+      .map((b) => b.pattern)
+      .sort();
+    expect(checked).toEqual(
+      [
+        "GPTBot", "OAI-SearchBot", "ChatGPT-User",
+        "ClaudeBot",
+        "PerplexityBot", "Perplexity-User",
+        "Googlebot", "GoogleOther", "Google-CloudVertexBot", "Google-InspectionTool",
+        "AdsBot-Google", "Mediapartners", "Google-Agent",
+        "bingbot", "Bingbot",
+        "Applebot/",
+        "CCBot",
+        "AhrefsBot",
+      ].sort(),
+    );
+  });
+
   // PostHog's own fixture of real user agents (bot_ua_fixtures.py), grouped by the category
   // each must resolve to. "regular_browser" must resolve to nothing.
   const cases = Object.entries(posthogUserAgents as Record<string, string[]>).flatMap(([bucket, uas]) =>

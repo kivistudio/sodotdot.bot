@@ -12,7 +12,7 @@
   "license": "Copyright (c) 2020-2026 PostHog Inc.\n\nPortions of this software are licensed as follows:\n\n* All content that resides under the \"ee/\" directory of this repository, if that directory exists, is licensed under the license defined in \"ee/LICENSE\".\n* All third party components incorporated into the PostHog Software are licensed under the original license provided by the owner of the applicable component.\n* Content outside of the above mentioned directories or restrictions above is available under the \"MIT Expat\" license as defined below.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.",
   "changes": [
    "Patterns are JavaScript regular expressions. PostHog's are run by ClickHouse (re2-style). Where the engines differ, the pattern is rewritten to keep PostHog's meaning and the original is kept in posthog_pattern: \\s becomes [\\t\\n\\f\\r ], because JavaScript's \\s also matches Unicode spaces and \\v.",
-   "ip_check is added by sodotdot.bot, not PostHog: true on a bot whose operator publishes IP ranges that cover that bot, so a claim to be it can be checked against that operator's ranges.",
+   "ip_check is added by sodotdot.bot, not PostHog: true only on a bot whose operator documents that this bot's traffic comes from the operator's published ranges, so a claim to be it can be checked against those ranges. Every other bot is unverified.",
    "signature_agents is added by sodotdot.bot, not PostHog."
   ]
  },
@@ -41,8 +41,7 @@
    "category": "ai_crawler",
    "traffic_type": "AI Agent",
    "operator": "Google",
-   "documentation_url": "https://bots.fyi/d/google-extended",
-   "ip_check": true
+   "documentation_url": "https://bots.fyi/d/google-extended"
   },
   {
    "pattern": "GoogleOther",
@@ -59,8 +58,7 @@
    "category": "ai_search",
    "traffic_type": "AI Agent",
    "operator": "Anthropic",
-   "documentation_url": "https://bots.fyi/d/claude-searchbot",
-   "ip_check": true
+   "documentation_url": "https://bots.fyi/d/claude-searchbot"
   },
   {
    "pattern": "Claude-User",
@@ -68,8 +66,7 @@
    "category": "ai_assistant",
    "traffic_type": "AI Agent",
    "operator": "Anthropic",
-   "documentation_url": "https://bots.fyi/d/claude-user",
-   "ip_check": true
+   "documentation_url": "https://bots.fyi/d/claude-user"
   },
   {
    "pattern": "ClaudeBot",
@@ -234,8 +231,7 @@
    "category": "ai_search",
    "traffic_type": "AI Agent",
    "operator": "Apple",
-   "documentation_url": "https://bots.fyi/d/applebot",
-   "ip_check": true
+   "documentation_url": "https://bots.fyi/d/applebot"
   },
   {
    "pattern": "ExaSearchBot/",
@@ -316,8 +312,7 @@
    "category": "ai_assistant",
    "traffic_type": "AI Agent",
    "operator": "DuckDuckGo",
-   "documentation_url": "https://bots.fyi/d/duckassistbot",
-   "ip_check": true
+   "documentation_url": "https://bots.fyi/d/duckassistbot"
   },
   {
    "pattern": "MistralAI-User",
@@ -489,8 +484,7 @@
    "category": "ai_assistant",
    "traffic_type": "AI Agent",
    "operator": "Perplexity",
-   "documentation_url": "https://docs.perplexity.ai/guides/bots",
-   "ip_check": true
+   "documentation_url": "https://docs.perplexity.ai/guides/bots"
   },
   {
    "pattern": "Kimi-User/",

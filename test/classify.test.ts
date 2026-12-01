@@ -1,7 +1,8 @@
 import { describe, expect, test } from "vitest";
 import { classify } from "../src/classify";
 import data from "../src/bots.json";
-import { matchIp } from "../src/botlist";
+import { checkOperatorRanges, matchIp } from "../src/botlist";
+import { parseCidr, parseIp } from "../src/ip";
 import type { Classification, Visit } from "../src/types";
 
 const NOW = Date.UTC(2026, 11, 1, 12, 0, 0);
@@ -113,6 +114,49 @@ describe("unverified", () => {
     const v = visitOf(classify(req({ ua: UA.gptbot, ip }), NOW));
     expect(v.meta.check).toBe("unverified");
     expect(v.totalsKey).toBe("OpenAI/GPTBot");
+  });
+
+  test("an X-Real-IP with a port counts as no client IP", () => {
+    const v = visitOf(classify(req({ ua: UA.gptbot, ip: "20.171.206.10:443" }), NOW));
+    expect(v.meta.check).toBe("unverified");
+    expect(v.totalsKey).toBe("OpenAI/GPTBot");
+  });
+
+  test("an IPv6 client against a company that publishes only IPv4 ranges can't be checked", () => {
+    // OpenAI publishes no IPv6 ranges.
+    expect(data.ip_ranges.filter((r) => r.operator === "OpenAI").flatMap((r) => r.networks).some((n) => n.includes(":"))).toBe(false);
+    const v = visitOf(classify(req({ ua: UA.gptbot, ip: "2001:db8::1" }), NOW));
+    expect(v.meta.check).toBe("unverified");
+    expect(v.totalsKey).toBe("OpenAI/GPTBot");
+  });
+
+  test("an IPv6 client outside a company's IPv6 ranges is still an impersonator", () => {
+    // Google publishes IPv6 ranges.
+    const v = visitOf(classify(req({ ua: UA.googlebot, ip: "2001:db8::1" }), NOW));
+    expect(v.meta.check).toBe("impersonator");
+  });
+
+  test("an IPv4 client against a company that publishes only IPv6 ranges can't be checked", () => {
+    expect(checkOperatorRanges(parseIp("203.0.113.9")!, "OnlyV6", [parseCidr("2001:db8::/32")!])).toBe("unverified");
+    expect(checkOperatorRanges(parseIp("2001:db9::1")!, "OnlyV6", [parseCidr("2001:db8::/32")!])).toBe("impersonator");
+    expect(checkOperatorRanges(parseIp("2001:db8::1")!, "OnlyV6", [parseCidr("2001:db8::/32")!])).toBe("verified");
+  });
+
+  test.each([
+    ["Claude-User", "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Claude-User/1.0; +Claude-User@anthropic.com)", "Anthropic/Claude User"],
+    ["Claude-SearchBot", "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Claude-SearchBot/1.0; +Claude-SearchBot@anthropic.com)", "Anthropic/Claude Search"],
+  ])("%s from outside Anthropic's list is unverified (the list only describes the crawler)", (_l, ua, key) => {
+    const v = visitOf(classify(req({ ua, ip: OUTSIDE }), NOW));
+    expect(v.meta.check).toBe("unverified");
+    expect(v.totalsKey).toBe(key);
+  });
+
+  test("ClaudeBot from outside Anthropic's list is an impersonator", () => {
+    const v = visitOf(
+      classify(req({ ua: "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)", ip: OUTSIDE }), NOW),
+    );
+    expect(v.meta.check).toBe("impersonator");
+    expect(v.totalsKey).toBe("imp:Claude");
   });
 });
 

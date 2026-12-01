@@ -5,7 +5,7 @@
 //   3. a client IP inside a published range
 //   4. an AI referrer or utm_source (a person from a chatbot)
 // The client IP is read only for the range check and never put in the result.
-import { inOperatorRanges, isAiSource, matchIp, matchUserAgent, signatureAgent } from "./botlist";
+import { checkOperatorRanges, isAiSource, matchIp, matchUserAgent, signatureAgent } from "./botlist";
 import { parseIp } from "./ip";
 import type { Check, Classification, VisitMeta, VisitType } from "./types";
 
@@ -59,10 +59,10 @@ export function classify(request: Request, now: number = Date.now()): Classifica
   if (bot) {
     const type = DRAWN[bot.category];
     if (!type) return { kind: "count", category: bot.category };
-    // Missing evidence isn't evidence of faking: with no usable client IP, or no ranges
-    // covering this bot, the claim stays unverified.
+    // Missing evidence isn't evidence of faking: with no usable client IP, no ranges
+    // documented for this bot, or none in the client IP's family, the claim stays unverified.
     let check: Check = "unverified";
-    if (bot.ip_check && ip) check = inOperatorRanges(ip, bot.operator) ? "verified" : "impersonator";
+    if (bot.ip_check && ip) check = checkOperatorRanges(ip, bot.operator);
     return {
       kind: "visit",
       visit: {

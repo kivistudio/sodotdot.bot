@@ -2,6 +2,7 @@
 // Only classify uses this module.
 import data from "./bots.json";
 import { inCidr, parseCidr, parseIp, type Cidr, type Ip } from "./ip";
+import type { Check } from "./types";
 
 export interface BotDef {
   pattern: string;
@@ -71,9 +72,19 @@ export function matchIp(ip: Ip | string): IpDef | null {
   return null;
 }
 
-/** Whether the address is inside any range the operator publishes. */
-export function inOperatorRanges(ip: Ip, operator: string): boolean {
-  return (rangesByOperator.get(operator) ?? []).some((c) => inCidr(ip, c));
+/**
+ * Checks an address against every range the operator publishes. If the operator publishes
+ * no ranges in the address's family (an IPv6 client, IPv4-only ranges), the claim can't be
+ * checked: unverified, never impersonator. `cidrs` is for tests.
+ */
+export function checkOperatorRanges(
+  ip: Ip,
+  operator: string,
+  cidrs: Cidr[] = rangesByOperator.get(operator) ?? [],
+): Check {
+  const sameFamily = cidrs.filter((c) => c.v === ip.v);
+  if (sameFamily.length === 0) return "unverified";
+  return sameFamily.some((c) => inCidr(ip, c)) ? "verified" : "impersonator";
 }
 
 const aiSources = new Set(data.ai_sources.map((s) => s.toLowerCase()));
