@@ -44,6 +44,11 @@ const META_KEYS = [
   "signature_agent",
 ] as const satisfies readonly (keyof VisitMeta)[];
 
+// Fails typecheck if VisitMeta gains a key that is not listed above, which would otherwise be silently dropped on write.
+type Unlisted = Exclude<keyof VisitMeta, (typeof META_KEYS)[number]>;
+const allMetaKeysListed: [Unlisted] extends [never] ? true : never = true;
+void allMetaKeysListed;
+
 function metaJson(meta: VisitMeta): string {
   const out: Record<string, unknown> = {};
   for (const k of META_KEYS) if (meta[k] !== undefined) out[k] = meta[k];
@@ -52,7 +57,7 @@ function metaJson(meta: VisitMeta): string {
 
 /** Insert a visit and bump its `totals` row in one transaction. */
 export async function recordVisit(db: SqlClient, visit: Visit): Promise<void> {
-    await db.batch([
+  await db.batch([
     {
       sql: "INSERT INTO visits (ts, type, bot, meta) VALUES (?, ?, ?, ?)",
       args: [visit.ts, visit.type, visit.bot, metaJson(visit.meta)],
