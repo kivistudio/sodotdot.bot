@@ -1,0 +1,19 @@
+{
+  "name": "sodotdot-bot",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@libsql/client": "0.18.0",
+    "esbuild": "0.28.2",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "@bunny.net/database-client": "0.0.3",
+    "@bunny.net/edgescript-sdk": "0.13.0"
+  }
+}

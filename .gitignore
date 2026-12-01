@@ -1,0 +1,11 @@
+# Database URL and token, written by `bunny db create --save-env`
+.env
+# Local link to the bunny.net database, written by `bunny db create --link`
+.bunny/
+
+node_modules/
+dist/
+.DS_Store
+
+# Agent workspace scratch
+.superpowers/
