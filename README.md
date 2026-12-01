@@ -26,6 +26,18 @@ bunny db migrations apply
 - `bunny db studio` opens a visual explorer in the browser.
 - `bunny db shell "<SQL>"` runs one query, for example `bunny db shell "SELECT type, bot, meta FROM visits ORDER BY id DESC LIMIT 10"`.
 
+## Week 0 questions
+
+Is there enough traffic to look alive? (docs/concept.md, "What I hope to learn": at least 5 distinct AI bots by the end of week 0, at least 50 drawn visits a day.)
+
+```bash
+# Distinct AI bots seen (learning, searching or answering), not counting impersonators
+bunny db shell "SELECT COUNT(DISTINCT bot) AS ai_bots FROM visits WHERE type IN ('learning','searching','answering') AND json_extract(meta,'$.check') <> 'impersonator'"
+
+# Drawn visits a day (UTC)
+bunny db shell "SELECT date(ts/1000,'unixepoch') AS day, COUNT(*) AS drawn FROM visits GROUP BY day ORDER BY day"
+```
+
 ## Bot data
 
 Who counts as which bot comes from [PostHog](https://posthog.com)'s open-source bot list: its user-agent patterns, the IP ranges bot operators publish, and its list of AI referrers. PostHog keeps the list current for its own web analytics, and sodotdot.bot borrows it. Thank you, PostHog. It's copied into `src/bots.json`, which records the PostHog commit it came from and PostHog's MIT licence (PostHog's code outside `ee/` is MIT Expat).
