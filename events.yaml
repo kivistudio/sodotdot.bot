@@ -1,0 +1,6 @@
+# Events typed into the document as an asterisk (docs/architecture.md, Decision 6).
+# Write times in UTC; readers see them in their own timezone. A link is optional.
+# Not drawn yet: the build step that reads this file comes with Task 14.
+
+- at: "2026-12-01 14:09"
+  text: sodotdot.bot went live
