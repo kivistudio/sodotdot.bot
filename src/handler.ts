@@ -23,9 +23,15 @@ export interface HandlerDeps {
 export function handle(request: Request, deps: HandlerDeps): Response {
   const { response, record } = route(request);
   if (record) {
-    const ts = (deps.now ?? Date.now)();
-    const classified = (deps.classify ?? realClassify)(request, ts);
-    if (classified.kind !== "ignore") deps.waitUntil(write(deps, classified, ts));
+    // Nothing on the way to the write may stop the answer: a throw from classify or from
+    // the runtime's waitUntil is logged and the visit dropped.
+    try {
+      const ts = (deps.now ?? Date.now)();
+      const classified = (deps.classify ?? realClassify)(request, ts);
+      if (classified.kind !== "ignore") deps.waitUntil(write(deps, classified, ts));
+    } catch (err) {
+      console.error("sodotdot: visit dropped before writing:", describe(err));
+    }
   }
   return response;
 }

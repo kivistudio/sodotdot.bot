@@ -84,9 +84,49 @@ describe("answer first, write after", () => {
   });
 
   test("the write goes through waitUntil, not the answer", async () => {
-    deps.waitUntil = () => {}; // drop it: nothing awaits the write
+    let held: Promise<unknown> | undefined;
+    deps.waitUntil = (p) => {
+      held = p; // nothing awaits the write until the test does
+    };
     const response = handle(req("/", GPTBOT), deps);
     expect(response.status).toBe(200);
+    expect(held).toBeDefined();
+    expect(dbCalls).toBe(0); // the database hasn't been touched when the answer is returned
+    await held;
+    expect(dbCalls).toBe(1);
+  });
+});
+
+describe("a throw before the write doesn't break the answer", () => {
+  test("when waitUntil throws, the answer still goes out and the error is logged without the IP", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    deps.waitUntil = () => {
+      throw new TypeError("Bunny.v1.waitUntil is not a function");
+    };
+    const response = handle(req("/", GPTBOT), deps);
+    expect(response.status).toBe(200);
+    expect(await response.text()).toContain("so..|");
+    expect(error).toHaveBeenCalledTimes(1);
+    const logged = JSON.stringify(error.mock.calls);
+    expect(logged).toContain("waitUntil is not a function");
+    expect(logged).not.toContain(CLIENT_IP);
+    expect(logged).not.toContain("GPTBot/1.2");
+  });
+
+  test("when classify throws, the answer still goes out, nothing is written and the error is logged without the IP", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    deps.classify = () => {
+      throw new Error("bad list");
+    };
+    const response = handle(req("/missing", GPTBOT), deps);
+    expect(response.status).toBe(404);
+    expect(pending).toHaveLength(0);
+    expect(dbCalls).toBe(0);
+    expect(error).toHaveBeenCalledTimes(1);
+    const logged = JSON.stringify(error.mock.calls);
+    expect(logged).toContain("bad list");
+    expect(logged).not.toContain(CLIENT_IP);
+    expect(logged).not.toContain("GPTBot/1.2");
   });
 });
 
