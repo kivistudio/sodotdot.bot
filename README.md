@@ -29,3 +29,13 @@ bunny db migrations apply
 ## Tests
 
 `npm test` runs the tests against an in-memory database built from the same migration. `npm run typecheck` checks the types.
+
+## Deploy
+
+Every push to `main` runs `.github/workflows/deploy.yml`: install tools from `mise.toml`, `npm ci`, test, typecheck, build `dist/script.js`, then publish it with bunny.net's deploy action. If a step fails, nothing is published and the live site keeps its last version.
+
+The repository needs two secrets, `BUNNY_SCRIPT_ID` and `BUNNY_DEPLOY_KEY`, both on the script's page in the bunny.net dashboard. `npm run build` builds the bundle locally.
+
+## Roll back
+
+Every publish creates a deployment, and an earlier one can be published again: in the dashboard under the script's Deployments tab, or with `bunny scripts deployments list` then `bunny scripts deployments publish <release>`. Rolling back doesn't change `main`, so the next push deploys again: revert the commit too if the bad change should stay out.
