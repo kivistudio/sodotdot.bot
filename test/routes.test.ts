@@ -9,17 +9,17 @@ function expectHeadersSetOnPurpose(res: Response) {
 }
 
 describe("/", () => {
-  test("is the placeholder: plain HTML with so..| only, no fonts, cached 5 s", async () => {
+  test("is the placeholder: plain HTML with so| only, no fonts, cached 5 s", async () => {
     const { response, record } = route(get("/"));
     expect(response.status).toBe(200);
     expect(response.headers.get("Content-Type")).toBe("text/html; charset=utf-8");
     expect(response.headers.get("Cache-Control")).toBe("public, max-age=5");
     const body = await response.text();
-    expect(body).toContain("so..|");
+    expect(body).toContain("<p>so|</p>");
     expect(body).not.toMatch(/<link|<script|<style|font/i);
-    // Strip tags: the only visible text is so..|
+    // Strip tags: the only visible text is so|
     const text = body.replace(/<title>.*<\/title>/s, "").replace(/<[^>]*>/g, "").trim();
-    expect(text).toBe("so..|");
+    expect(text).toBe("so|");
     expect(record).toBe(true);
   });
 
@@ -27,7 +27,7 @@ describe("/", () => {
     const { response, record } = route(get("/?utm_source=chatgpt.com"));
     expect(response.status).toBe(200);
     expect(response.headers.get("Cache-Control")).toBe("public, max-age=5");
-    expect(await response.text()).toContain("so..|");
+    expect(await response.text()).toContain("<p>so|</p>");
     expect(record).toBe(true);
   });
 });

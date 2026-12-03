@@ -54,7 +54,7 @@ function label(v: StoredVisit): string {
 }
 
 function dot(v: StoredVisit): string {
-  const mark = v.type === "person" ? "|" : ".";
+  const mark = v.type === "person" ? "*" : ".";
   return `<span class="d" style="color:${colour(v)}" title="${escapeHtml(label(v))}">${mark}</span>`;
 }
 
@@ -68,7 +68,7 @@ export function renderPage(visits: StoredVisit[], counted: number): string {
   }
   const key = [...groups.values()]
     .sort((a, b) => b.n - a.n)
-    .map(({ visit, n }) => `<li><span style="color:${colour(visit)}">${visit.type === "person" ? "|" : "●"}</span> ${escapeHtml(name(visit))}: ${n}</li>`)
+    .map(({ visit, n }) => `<li><span style="color:${colour(visit)}">${visit.type === "person" ? "*" : "●"}</span> ${escapeHtml(name(visit))}: ${n}</li>`)
     .join("\n");
 
   return `<!doctype html>
@@ -78,14 +78,14 @@ export function renderPage(visits: StoredVisit[], counted: number): string {
 <title>so..|</title>
 <style>
 body { font: 18px/1.4 system-ui, sans-serif; margin: 2rem; color: #222; background: #fbf8f3; }
-.doc { word-break: break-all; }
+.doc { font-size: 36px; line-height: 1.3; word-break: break-all; }
 .d { cursor: default; }
 .caret { color: ${TEAL}; animation: blink 1s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
 .key { font-size: 14px; color: #555; margin-top: 2rem; }
 .key ul { list-style: none; padding: 0; }
 </style>
-<p class="doc">so..${visits.map(dot).join("")}<span class="caret">|</span></p>
+<p class="doc">so${visits.map(dot).join("")}<span class="caret">|</span></p>
 <div class="key">
 <p>${visits.length} visits drawn, ${counted} other bot requests counted. Hover a dot for details. Reload for new dots.</p>
 <ul>

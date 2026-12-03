@@ -7,15 +7,15 @@ import type { StoredVisit } from "../src/db";
 const gpt: StoredVisit = { id: 1, ts: Date.UTC(2026, 11, 1, 14, 5, 9), type: "learning", bot: "GPTBot", operator: "OpenAI", check: "verified", path: "/", country: "GB" };
 
 describe("interim page", () => {
-  test("an empty database shows so.. and the caret only", () => {
+  test("an empty database shows so and the caret only", () => {
     const html = renderPage([], 0);
-    expect(html).toContain('<p class="doc">so..<span class="caret">|</span></p>');
+    expect(html).toContain('<p class="doc">so<span class="caret">|</span></p>');
   });
 
   test("one dot per visit, in order, before the caret, with a label", () => {
     const person: StoredVisit = { id: 2, ts: gpt.ts + 1000, type: "person", bot: null, path: "/?utm_source=chatgpt.com" };
     const html = renderPage([gpt, person], 3);
-    expect(html).toMatch(/so\.\.<span[^>]*>\.<\/span><span[^>]*>\|<\/span><span class="caret">/);
+    expect(html).toMatch(/so<span[^>]*>\.<\/span><span[^>]*>\*<\/span><span class="caret">/);
     expect(html).toContain("GPTBot (OpenAI), learning, / at 2026-12-01 14:05:09 UTC, GB, verified");
     expect(html).toContain("2 visits drawn, 3 other bot requests counted");
   });

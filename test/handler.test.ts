@@ -67,7 +67,7 @@ describe("answer first, write after", () => {
 
     // The answer is complete while the write is still held.
     expect(response.status).toBe(200);
-    expect(await response.text()).toContain("so..|");
+    expect(await response.text()).toContain("<p>so|</p>");
     expect(pending).toHaveLength(1);
     expect(await rows("SELECT * FROM visits")).toHaveLength(0);
 
@@ -105,7 +105,7 @@ describe("a throw before the write doesn't break the answer", () => {
     };
     const response = handle(req("/", GPTBOT), deps);
     expect(response.status).toBe(200);
-    expect(await response.text()).toContain("so..|");
+    expect(await response.text()).toContain("<p>so|</p>");
     expect(error).toHaveBeenCalledTimes(1);
     const logged = JSON.stringify(error.mock.calls);
     expect(logged).toContain("waitUntil is not a function");
@@ -186,7 +186,7 @@ describe("who records what", () => {
   test("/?utm_source=chatgpt.com is recorded as a person from a chatbot", async () => {
     const response = handle(req("/?utm_source=chatgpt.com", CHROME), deps);
     expect(response.status).toBe(200);
-    expect(await response.text()).toContain("so..|");
+    expect(await response.text()).toContain("<p>so|</p>");
     await settle();
     const [row] = await rows("SELECT * FROM visits");
     expect(row.type).toBe("person");
@@ -229,7 +229,7 @@ describe("a database failure doesn't break the answer", () => {
     };
     const response = handle(req("/", GPTBOT), deps);
     expect(response.status).toBe(200);
-    expect(await response.text()).toContain("so..|");
+    expect(await response.text()).toContain("<p>so|</p>");
     await expect(settle()).resolves.toBeDefined();
     expect(error).toHaveBeenCalledTimes(1);
   });

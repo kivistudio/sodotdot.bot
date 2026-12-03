@@ -20,12 +20,13 @@ const NO_STORE = "no-store";
 const HTML = "text/html; charset=utf-8";
 const TEXT = "text/plain; charset=utf-8";
 
-// Placeholder until the document is drawn (Task 10): so..| and nothing else, no fonts.
+// Placeholder until the document is drawn (Task 10): so| and nothing else, no fonts.
+// The title keeps the name so..|; the document starts so, then the visits.
 const PLACEHOLDER = `<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
 <title>so..|</title>
-<p>so..|</p>
+<p>so|</p>
 </html>
 `;
 
