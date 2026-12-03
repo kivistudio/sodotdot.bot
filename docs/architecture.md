@@ -2,7 +2,7 @@
 
 Dec 1, 2026 · @Ela
 
-How sodotdot.bot is built, and why it's built that way. What the site is, what gets a dot and how it looks are in [concept.md](concept.md). The step-by-step build is in [the v1 plan](docs/superpowers/plans/2026-12-01-sodotdot-v1.md).
+How sodotdot.bot is built, and why it's built that way. What the site is, what gets a dot and how it looks are in [concept.md](concept.md). The step-by-step build is in [the v1 plan](2026-12-01-sodotdot-v1.md).
 
 It's an experiment and a learning project, so each choice comes with the reasons and the alternatives, for anyone reading along and for me in a few months.
 
@@ -126,6 +126,10 @@ If any step fails, nothing deploys and the live site keeps its last version. So 
 
 Later, fetching PostHog's list could move into this workflow and run weekly, so new AI bots appear without anyone refreshing `bots.json` (Decision 5).
 
+### Bunny Shield
+
+Bunny Shield's free Basic plan sits in front of the pull zone. Its settings, and the date the WAF leaves learning mode, are in the v1 plan (Update, 3 Dec 2026, and "Bunny Shield"). The rule behind them: verified bots are set to Allow, never Block, because a blocked bot never reaches the script and is never recorded.
+
 ### PostHog on the page
 
 Why it's there, as a comparison with what the script sees, is in [concept.md, Must have 8](concept.md#must-have). How:
@@ -135,7 +139,7 @@ Why it's there, as a comparison with what the script sees, is in [concept.md, Mu
 
 ## Decisions
 
-Each big choice, what else was on the table, and why it went this way. All decided on 1 Dec 2026.
+Each big choice, what else was on the table, and why it went this way. Decided on 1 Dec 2026, unless a decision says otherwise.
 
 ### 1. One script, before the cache
 
@@ -201,7 +205,7 @@ How long is too long? Lighthouse's simulated mid-range phone (1.6 Mbps, 150 ms r
 
 **The choice.** v1 ships one page of every dot anyway, because traffic is expected to be small. It's built so the switch is cheap: `/` gets its dots from one function, `documentDots()`, and `totals` is written from the first visit. The tripwire is 3,000 dots or a missed Lighthouse check, whichever comes first.
 
-**Later, pages.** Page _n_ holds ids n×1000+1 to (n+1)×1000. Ids only grow, so a full page never changes and can be cached for a year at `/p/<n>`. `/` shows the newest full page plus the one still filling: 1,000–2,000 dots, however old the site. Scrolling up loads earlier pages, down to `/p/0`, which starts with so.. Each page has a plain "earlier" link, so crawlers and screen readers can still read the whole history as HTML. The Key reads `totals` instead of counting rows. Live updates don't change.
+**Later, pages.** Page _n_ holds ids n×1000+1 to (n+1)×1000. Ids only grow, so a full page never changes and can be cached for a year at `/p/<n>`. `/` shows the newest full page plus the one still filling: 1,000–2,000 dots, however old the site. Scrolling up loads earlier pages, down to `/p/0`, which starts with so. Each page has a plain "earlier" link, so crawlers and screen readers can still read the whole history as HTML. The Key reads `totals` instead of counting rows. Live updates don't change.
 
 | Option                                    | Verdict                                                                                                                          |
 | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
@@ -271,7 +275,7 @@ The client IP comes from the `X-Real-IP` header bunny.net adds to each request (
 
 ### 7. Jost from Bunny Fonts
 
-**The problem.** The site uses Jost, the Short Obsessions typeface, in two weights: regular for so.. and the dots, medium for the menu labels. The earlier plan was one shared font host for all Short Obsessions sites, so a reader who had visited one site would already have the font for the next.
+**The problem.** The site uses Jost, the Short Obsessions typeface, in two weights: regular for so and the dots, medium for the menu labels. The earlier plan was one shared font host for all Short Obsessions sites, so a reader who had visited one site would already have the font for the next.
 
 **Why that plan fell apart.** Browsers stopped sharing cached files between sites. [Since Chrome 86, a cached file is keyed by the site that loaded it](https://developer.chrome.com/blog/http-cache-partitioning), and Safari did it earlier. This is a privacy fix: a shared cache let one site guess where you'd been by timing how fast a file loaded. So a font downloaded on shortobsessions.com is downloaded again on sodotdot.bot, whoever hosts it. The shared host's one promise is gone.
 
@@ -287,6 +291,23 @@ The client IP comes from the `X-Real-IP` header bunny.net adds to each request (
 **Why.** With the shared cache gone, the shared host is the most work for no gain. Serving a copy from the site itself is fastest, with no extra host, but every repo needs its own copy. Bunny Fonts is the least work, and any other Short Obsessions site can use the same line. Losing the variable files doesn't matter with two weights.
 
 **What it costs.** One more connection before the text shows in Jost, softened with `preconnect`. And the Jost is Bunny's copy, not the design system's. If the first render misses the 1 s goal, switch this site to its own copy.
+
+### 8. Who visits and why: bunny.net's CDN logs
+
+Decided on 3 Dec 2026.
+
+**The problem.** The script keeps a row only for drawn visits and a daily count for other bots. Everything else, including bots PostHog's list doesn't know, leaves no trace. To learn who visits and why, more has to be kept somewhere.
+
+**The options.**
+
+- **A new `requests` table** with a row for every request, written in the same batch as today's writes. It would carry `classify`'s verdict, but it means a second migration and one more write per request on the hot path.
+- **bunny.net's CDN logs (chosen).** Checked on 3 Dec through the Logging API (`https://logging.bunnycdn.com/v2/pullzones/7117028/logs`): the logs include requests the Edge Script answered, 404s too, with time, path, status, user agent, referrer, country, ASN, JA4 fingerprint and the IP with its last octet removed ([bunny: logging](https://docs.bunny.net/cdn/logging), [Logging API](https://bunny.net/docs/api-reference/cdn-logging)).
+
+**Why.** It's the simplest: no new table, no migration and no extra write on the hot path. Classifying the logged requests can be done later, from the logs.
+
+**What it costs.** The logs don't carry the script's `classify` verdict, so it has to be worked out again. The IP check can't be fully redone, because the logged IP is missing its last octet. Logs are kept 3 days. To keep them longer, Permanent Log Storage (pull zone → Security → Logging) writes them as gzipped files to a Storage zone ([bunny: permanent storage](https://bunny.net/docs/cdn/logging/permanent-storage)). bunny advises a separate Storage zone, because the files can be reached through any pull zone attached to it. bunny doesn't state the cost. It isn't turned on yet: that's Ela's call.
+
+PostHog on the page (Task 13) stays planned, for people only.
 
 ## Running cost
 
@@ -350,3 +371,9 @@ Opened 1 Dec 2026.
 - [PostHog: cookieless tracking](https://posthog.com/docs/product-analytics/cookieless-tracking)
 - [OpenAI: crawlers and their IP ranges](https://developers.openai.com/api/docs/bots)
 - [OpenAI: ChatGPT agent allowlisting](https://help.openai.com/en/articles/11845367-chatgpt-agent-allowlisting)
+
+Opened 3 Dec 2026:
+
+- [bunny.net: CDN logging](https://docs.bunny.net/cdn/logging)
+- [bunny.net: CDN Logging API](https://bunny.net/docs/api-reference/cdn-logging)
+- [bunny.net: permanent log storage](https://bunny.net/docs/cdn/logging/permanent-storage)

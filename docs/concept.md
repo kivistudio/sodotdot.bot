@@ -10,7 +10,7 @@ It's an experiment, and a way to learn how bots read the web.
 
 so..| is a document that types itself. Each time an AI bot visits the site, a dot is typed at the cursor, like a character. A second with no bot is nothing: it takes no space and isn't stored. So the text is only visits, in the order they arrived, and traffic that normally stays hidden in server logs becomes something you can read.
 
-It looks like a file open in vim: one continuous document, oldest at the top, the caret at the end. The document starts with so.. and the caret moves on as bots arrive. so.. stays at the top and scrolls out of view as the text grows.
+It looks like a file open in vim: one continuous document, oldest at the top, the caret at the end. The document starts with so, the first visits type its two dots, and the caret moves on as bots arrive. so stays at the top and scrolls out of view as the text grows.
 
 **Goals**
 
@@ -48,18 +48,18 @@ Be conscious of it. An IP address can be a person's own, because some bots borro
 
 ## Design
 
-- **One typed dot per visit.** Every dot is typed, not drawn: Jost's own full stop, at the same size as so.., so the bots carry on its ellipsis. Each is in its bot's colour.
+- **One typed dot per visit.** Every dot is typed, not drawn: Jost's own full stop, at the same size as so, so the first bots type its ellipsis. Each is in its bot's colour.
 - **Colours.** One hue family per company, a different shade for each of its bots: OpenAI blues, Anthropic oranges, Google greens, Meta magentas, Microsoft purples, Perplexity mustards, Common Crawl browns, Apple greys. Any other company's bots are ink grey until they earn a hue. Teal is kept for people and red for impersonators, so no bot uses either. That's why Perplexity, whose brand colour is teal, gets mustard. Every shade must stay readable as a small dot on the warm white. The shades get adjusted once week 0 shows who actually comes.
 - **People are the cursor.** A person from a chatbot is a typed teal |, the same mark as the logo.
 - **Impersonators are red**, whatever name they use.
 - **Events** are a typed asterisk (\*) in ink, among the dots at the time they happened: "posted on Hacker News". A burst of dots then has its cause beside it.
-- **The caret** is the logo's |, blinking after the last dot. The page opens scrolled to it. You can scroll back up to find so.. and see how the document began.
-- **An empty document** (the first day) shows so.. and the caret, nothing else.
+- **The caret** is the logo's |, blinking after the last dot. The page opens scrolled to it. You can scroll back up to find so and see how the document began.
+- **An empty document** (the first day) shows so and the caret, nothing else.
 - **Hover, focus or tap a dot** to see its card: bot, company, type, path, time to the second in your own timezone, country, PostHog's category and traffic type, a one-line description when there is one, a link to the bot's documentation, and whether it's verified, an impersonator ("Claims to be GPTBot, from a network OpenAI doesn't use") or unverified. A click pins the card, with Copy and Close.
 - **Key** lists every visitor that has come so far, with its dot and visit count. A visitor appears only after its first visit. It also explains the teal caret, the red dot and the asterisk.
 - **Menu bar:** About, Key, and "Last edit by GPTBot (OpenAI), 12 s ago", in Short Obsessions' uppercase labels. It stays fixed at the top while the document scrolls, so About and the Key are always in reach. No filters, zoom or search: the Key and the card do the explaining.
 - **A tab that slept** types in the dots it missed when it wakes, oldest first, one at a time.
-- **Look:** borrowed from *short obsessions* (Jost, ink on warm white, the teal caret), but a separate site, and as plain as a hello-world HTML page: so.. and the dots in 18 px body type at the top left, a thin rule under the menu, nothing else. No time rows, gutter or day lines.
+- **Look:** borrowed from *short obsessions* (Jost, ink on warm white, the teal caret), but a separate site, and as plain as a hello-world HTML page: so and the dots in 18 px body type at the top left, a thin rule under the menu, nothing else. No time rows, gutter or day lines.
 
 ### Not yet in the prototype
 
@@ -95,7 +95,7 @@ Every request to the site passes through one small program on bunny.net's server
    - A reader's own browser never makes a dot.
    - The bot never waits for the note to be written.
    - **Real or fake.** A bot from a company that publishes its addresses is checked against them: verified if inside, an impersonator (red dot, "Claims to be GPTBot, from a network OpenAI doesn't use") if outside. Bots from other companies keep their colour, and the card says "Unverified". Like PostHog, a browser-looking request from a company's published addresses counts as that company's bot.
-2. **The document.** so.. at the top left in 18 px body type, then one typed full stop per visit in its bot's colour, oldest first, a teal | for each person from a chatbot, and the blinking caret after the last dot. It opens scrolled to the caret in under 1 s on a mid-range phone over 4G. No time rows, gutter or day lines. Each dot or asterisk is a real button with a label, so screen readers and crawlers can read it.
+2. **The document.** so at the top left in 18 px body type, then one typed full stop per visit in its bot's colour, oldest first, a teal | for each person from a chatbot, and the blinking caret after the last dot. It opens scrolled to the caret in under 1 s on a mid-range phone over 4G. No time rows, gutter or day lines. Each dot or asterisk is a real button with a label, so screen readers and crawlers can read it.
 3. **Dot details.** The card in Design on hover, focus or tap. A click pins it, with Copy and Close.
 4. **Key.** Only visitors that have come, each with its dot and visit count, kept up to date as dots arrive.
 5. **Live updates.**
