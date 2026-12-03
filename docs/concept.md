@@ -40,7 +40,7 @@ Search engines are in because Google has no separate AI crawler. Google-Extended
 - **Who:** every request carries a user agent, a line of text where the visitor says what it is. Bots name themselves there ("GPTBot"). The site looks the name up in PostHog's open-source [bot definitions](https://github.com/PostHog/posthog/blob/master/products/web_analytics/backend/hogql_queries/bot_definitions.py) to find the bot's company and what kind of bot it is.
 - **Real or fake:** anyone can write "GPTBot" in a user agent. What they can't fake is where the request comes from. OpenAI publishes the IP addresses its crawlers use ([OpenAI](https://developers.openai.com/api/docs/bots)), as do Google, Microsoft, Apple and Perplexity ([PostHog](https://posthog.com/docs/web-analytics/bot-detection)). So a "GPTBot" from OpenAI's addresses is verified, and one from a hosting company is an impersonator. Companies that publish no addresses can't be checked, so their bots show as unverified. ChatGPT's agent signs its requests instead, with a `Signature-Agent: "https://chatgpt.com"` header ([OpenAI](https://help.openai.com/en/articles/11845367-chatgpt-agent-allowlisting)). Checking that signature comes later.
 - **Country:** bunny.net, which runs the site, adds the visitor's country to every request ([bunny docs](https://docs.bunny.net/scripting/standalone/examples/geo-routing)). For AI bots this is nearly always where the cloud server sits, not where a person is.
-- **Which person or question: unknowable.** When a chatbot fetches a page to answer someone, the request says neither who asked nor what. The only trace of a person is a click-through from a chatbot's answer, which is what the teal caret shows.
+- **Which person or question: unknowable.** When a chatbot fetches a page to answer someone, the request says neither who asked nor what. The only trace of a person is a click-through from a chatbot's answer, which is what the teal asterisk shows.
 
 ### Privacy
 
@@ -48,18 +48,18 @@ Be conscious of it. An IP address can be a person's own, because some bots borro
 
 ## Design
 
-- **One typed dot per visit.** Every dot is typed, not drawn: Jost's own full stop, at the same size as so, so the first bots type its ellipsis. Each is in its bot's colour.
+- **One typed dot per visit.** Every dot is typed, not drawn: Jost's own full stop, at the same size as so, in type twice the body size so a dot is easy to hover and tap. Each is in its bot's colour.
 - **Colours.** One hue family per company, a different shade for each of its bots: OpenAI blues, Anthropic oranges, Google greens, Meta magentas, Microsoft purples, Perplexity mustards, Common Crawl browns, Apple greys. Any other company's bots are ink grey until they earn a hue. Teal is kept for people and red for impersonators, so no bot uses either. That's why Perplexity, whose brand colour is teal, gets mustard. Every shade must stay readable as a small dot on the warm white. The shades get adjusted once week 0 shows who actually comes.
-- **People are the cursor.** A person from a chatbot is a typed teal |, the same mark as the logo.
+- **People are a teal asterisk.** A person from a chatbot is a typed teal \*, so it isn't mistaken for the caret. Events use the same asterisk in ink.
 - **Impersonators are red**, whatever name they use.
 - **Events** are a typed asterisk (\*) in ink, among the dots at the time they happened: "posted on Hacker News". A burst of dots then has its cause beside it.
 - **The caret** is the logo's |, blinking after the last dot. The page opens scrolled to it. You can scroll back up to find so and see how the document began.
 - **An empty document** (the first day) shows so and the caret, nothing else.
 - **Hover, focus or tap a dot** to see its card: bot, company, type, path, time to the second in your own timezone, country, PostHog's category and traffic type, a one-line description when there is one, a link to the bot's documentation, and whether it's verified, an impersonator ("Claims to be GPTBot, from a network OpenAI doesn't use") or unverified. A click pins the card, with Copy and Close.
-- **Key** lists every visitor that has come so far, with its dot and visit count. A visitor appears only after its first visit. It also explains the teal caret, the red dot and the asterisk.
+- **Key** lists every visitor that has come so far, with its dot and visit count. A visitor appears only after its first visit. It also explains the teal asterisk, the red dot and the ink asterisk.
 - **Menu bar:** About, Key, and "Last edit by GPTBot (OpenAI), 12 s ago", in Short Obsessions' uppercase labels. It stays fixed at the top while the document scrolls, so About and the Key are always in reach. No filters, zoom or search: the Key and the card do the explaining.
 - **A tab that slept** types in the dots it missed when it wakes, oldest first, one at a time.
-- **Look:** borrowed from *short obsessions* (Jost, ink on warm white, the teal caret), but a separate site, and as plain as a hello-world HTML page: so and the dots in 18 px body type at the top left, a thin rule under the menu, nothing else. No time rows, gutter or day lines.
+- **Look:** borrowed from *short obsessions* (Jost, ink on warm white, the teal caret), but a separate site, and as plain as a hello-world HTML page: so and the dots at the top left in 36 px type, twice the 18 px body type, a thin rule under the menu, nothing else. No time rows, gutter or day lines.
 
 ### Not yet in the prototype
 
@@ -68,7 +68,7 @@ The [prototype](https://claude.ai/artifact/HLUjrR7fMPpoiWDH8nZhD8#artboard-Main)
 - The **Key panel** (Must have 4).
 - The **impersonator**: a red dot and its card (Must have 1).
 - The **unverified** label on the card (Must have 1).
-- The **teal caret** and its card (Must have 2).
+- The **teal asterisk** and its card (Must have 2).
 - The **event asterisk** and its card, with text, time and optional link (Nice to have).
 - **About** linking out to the note on shortobsessions.com (Nice to have).
 - The **new card fields**: category, traffic type, description and documentation link (Must have 3).
@@ -95,7 +95,7 @@ Every request to the site passes through one small program on bunny.net's server
    - A reader's own browser never makes a dot.
    - The bot never waits for the note to be written.
    - **Real or fake.** A bot from a company that publishes its addresses is checked against them: verified if inside, an impersonator (red dot, "Claims to be GPTBot, from a network OpenAI doesn't use") if outside. Bots from other companies keep their colour, and the card says "Unverified". Like PostHog, a browser-looking request from a company's published addresses counts as that company's bot.
-2. **The document.** so at the top left in 18 px body type, then one typed full stop per visit in its bot's colour, oldest first, a teal | for each person from a chatbot, and the blinking caret after the last dot. It opens scrolled to the caret in under 1 s on a mid-range phone over 4G. No time rows, gutter or day lines. Each dot or asterisk is a real button with a label, so screen readers and crawlers can read it.
+2. **The document.** so at the top left in 36 px type, twice the body type, then one typed full stop per visit in its bot's colour, oldest first, a teal \* for each person from a chatbot, and the blinking caret after the last dot. It opens scrolled to the caret in under 1 s on a mid-range phone over 4G. No time rows, gutter or day lines. Each dot or asterisk is a real button with a label, so screen readers and crawlers can read it.
 3. **Dot details.** The card in Design on hover, focus or tap. A click pins it, with Copy and Close.
 4. **Key.** Only visitors that have come, each with its dot and visit count, kept up to date as dots arrive.
 5. **Live updates.**
@@ -104,7 +104,7 @@ Every request to the site passes through one small program on bunny.net's server
    - A tab that wakes types in what it missed, oldest first, about 20 a second, speeding up so the catch-up never takes more than 3 s.
 6. **Menu bar.** About, Key and "Last edit by", as in the prototype, fixed at the top.
 7. **Spend limit** set on the bunny.net account before the domain goes live, so a flood of scrapers can't run up a bill.
-8. **PostHog web analytics on the page, for comparison.** The site itself sees every request. PostHog's snippet sees only what runs JavaScript: people, and the few bots that do. Comparing PostHog's AI channel with the teal carets shows how much each misses. It runs without cookies, so no cookie banner, loads after the page has shown, and counts pageviews only. Set-up is in [architecture.md, PostHog on the page](architecture.md#posthog-on-the-page).
+8. **PostHog web analytics on the page, for comparison.** The site itself sees every request. PostHog's snippet sees only what runs JavaScript: people, and the few bots that do. Comparing PostHog's AI channel with the teal asterisks shows how much each misses. It runs without cookies, so no cookie banner, loads after the page has shown, and counts pageviews only. Set-up is in [architecture.md, PostHog on the page](architecture.md#posthog-on-the-page).
 
 ### Later
 
@@ -145,7 +145,7 @@ The technical risks and the one open question are in [architecture.md](architect
 | First render on a mid-range phone | Under 1 s | Lighthouse mobile, simulated 4G | Before launch, then monthly |
 | Push to live | Under 2 min | From GitHub push to the new version answering | Each deploy |
 | Monthly bill | Under £5, domain excluded | bunny.net invoice | Monthly |
-| Answering bots and chatbot click-throughs | Any at all, growing month on month | Answering dots, plus teal carets | Monthly from month 2 |
+| Answering bots and chatbot click-throughs | Any at all, growing month on month | Answering dots, plus teal asterisks | Monthly from month 2 |
 
 **Phasing.** No hard deadline. The step-by-step build is in [the v1 plan](docs/superpowers/plans/2026-12-01-sodotdot-v1.md).
 

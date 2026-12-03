@@ -298,12 +298,9 @@ Decided on 3 Dec 2026.
 
 **The problem.** The script keeps a row only for drawn visits and a daily count for other bots. Everything else, including bots PostHog's list doesn't know, leaves no trace. To learn who visits and why, more has to be kept somewhere.
 
-**The options.**
+**The choice.** bunny.net's CDN logs. Checked on 3 Dec through the Logging API (`https://logging.bunnycdn.com/v2/pullzones/7117028/logs`): the logs include requests the Edge Script answered, 404s too, with time, path, status, user agent, referrer, country, ASN, JA4 fingerprint and the IP with its last octet removed ([bunny: logging](https://docs.bunny.net/cdn/logging), [Logging API](https://bunny.net/docs/api-reference/cdn-logging)).
 
-- **A new `requests` table** with a row for every request, written in the same batch as today's writes. It would carry `classify`'s verdict, but it means a second migration and one more write per request on the hot path.
-- **bunny.net's CDN logs (chosen).** Checked on 3 Dec through the Logging API (`https://logging.bunnycdn.com/v2/pullzones/7117028/logs`): the logs include requests the Edge Script answered, 404s too, with time, path, status, user agent, referrer, country, ASN, JA4 fingerprint and the IP with its last octet removed ([bunny: logging](https://docs.bunny.net/cdn/logging), [Logging API](https://bunny.net/docs/api-reference/cdn-logging)).
-
-**Why.** It's the simplest: no new table, no migration and no extra write on the hot path. Classifying the logged requests can be done later, from the logs.
+**Why.** It's the simplest: nothing new to build and no extra write on the hot path. Classifying the logged requests can be done later, from the logs.
 
 **What it costs.** The logs don't carry the script's `classify` verdict, so it has to be worked out again. The IP check can't be fully redone, because the logged IP is missing its last octet. Logs are kept 3 days. To keep them longer, Permanent Log Storage (pull zone → Security → Logging) writes them as gzipped files to a Storage zone ([bunny: permanent storage](https://bunny.net/docs/cdn/logging/permanent-storage)). bunny advises a separate Storage zone, because the files can be reached through any pull zone attached to it. bunny doesn't state the cost. It isn't turned on yet: that's Ela's call.
 
